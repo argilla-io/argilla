@@ -71,23 +71,23 @@ class Condition(Tuple[str, str, Any]):
             return RecordFilterScopeModel(property="updated_at")
         elif field == "response.status":
             return ResponseFilterScopeModel(property="status")
-        elif field.startswith("metadata"):
-            _, md_property = field.split(".")
+        elif field.startswith("metadata."):
+            _, md_property = field.split(".", 1)
             return MetadataFilterScopeModel(metadata_property=md_property)
-        elif field.endswith("suggestion"):
-            question, _ = field.split(".")
+        elif field.endswith(".suggestion"):
+            question, _ = field.rsplit(".", 1)
             return SuggestionFilterScopeModel(question=question)
-        elif field.endswith("score"):
-            question, _ = field.split(".")
+        elif field.endswith(".score"):
+            question, _ = field.rsplit(".", 1)
             return SuggestionFilterScopeModel(question=question, property="score")
-        elif field.endswith("agent"):
-            question, _ = field.split(".")
+        elif field.endswith(".agent"):
+            question, _ = field.rsplit(".", 1)
             return SuggestionFilterScopeModel(question=question, property="agent")
-        elif field.endswith("type"):
-            question, _ = field.split(".")
+        elif field.endswith(".type"):
+            question, _ = field.rsplit(".", 1)
             return SuggestionFilterScopeModel(question=question, property="type")
-        elif field.endswith("response"):
-            question, _ = field.split(".")
+        elif field.endswith(".response"):
+            question, _ = field.rsplit(".", 1)
             return ResponseFilterScopeModel(question=question)
         else:  # Question field -> Suggestion
             # TODO: Return None and skip this filter
@@ -138,7 +138,9 @@ class Filter:
                 the field, operator, and value. For example `("label", "in", ["positive","happy"])`.\
         """
 
-        if isinstance(conditions, tuple):
+        if conditions is None:
+            conditions = []
+        elif isinstance(conditions, tuple):
             conditions = [conditions]
         self.conditions = [Condition(condition) for condition in conditions]
 
