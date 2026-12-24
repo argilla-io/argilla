@@ -144,11 +144,10 @@ class WebhookEvent(BaseModel):
 
         try:
             dataset.get()
-        except ArgillaAPIError as _:
+        except ArgillaAPIError:
             # TODO: Show notification
             pass
-        finally:
-            return dataset
+        return dataset
 
     @classmethod
     def _parse_record_from_webhook_data(cls, data: dict, client: "Argilla") -> Record:
@@ -157,11 +156,10 @@ class WebhookEvent(BaseModel):
         record = Record.from_model(RecordModel.model_validate(data), dataset=dataset)
         try:
             record.get()
-        except ArgillaAPIError as _:
+        except ArgillaAPIError:
             # TODO: Show notification
             pass
-        finally:
-            return record
+        return record
 
     @classmethod
     def _parse_response_from_webhook_data(cls, data: dict, client: "Argilla") -> UserResponse:
