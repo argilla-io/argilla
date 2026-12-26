@@ -12,16 +12,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from types import SimpleNamespace
 from uuid import uuid4
 
-from datasets import Value, Sequence, load_dataset
+from datasets import Image as HFImage
+from datasets import Sequence, Value, load_dataset
+from PIL import Image
 
 import argilla as rg
+from argilla._helpers._media import pil_to_data_uri
 from argilla.records._io import HFDatasetsIO
 from argilla.records._mapping import IngestedRecordMapper
 
 
 class TestHFDatasetsIO:
+    def test_export_preserves_all_image_columns(self):
+        left = pil_to_data_uri(Image.new("RGB", (2, 2), "red"))
+        right = pil_to_data_uri(Image.new("RGB", (3, 3), "blue"))
+        dataset = SimpleNamespace(
+            schema={"left": SimpleNamespace(type="image"), "right": SimpleNamespace(type="image")}
+        )
+        source = rg.Record(fields={"left": left, "right": right, "text": "sample"})
+
+        exported = HFDatasetsIO.to_datasets([source], dataset=dataset)
+
+        assert isinstance(exported.features["left"], HFImage)
+        assert isinstance(exported.features["right"], HFImage)
+        assert exported[0]["left"].getpixel((0, 0)) == (255, 0, 0)
+        assert exported[0]["right"].getpixel((0, 0)) == (0, 0, 255)
+        assert exported[0]["text"] == "sample"
+        assert source.fields["left"] == left
+
     def test_to_datasets_with_partial_values_in_records(self):
         mock_dataset = rg.Dataset(
             name="test",
