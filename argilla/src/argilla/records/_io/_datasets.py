@@ -125,9 +125,9 @@ def _uncast_uris_as_images(hf_dataset: "HFDataset", columns: List[str]) -> "HFDa
     casted_hf_dataset = hf_dataset
 
     for column in columns:
-        features = hf_dataset.features.copy()
+        features = casted_hf_dataset.features.copy()
         features[column] = Image()
-        casted_hf_dataset = hf_dataset.map(
+        candidate = casted_hf_dataset.map(
             function=lambda batch: {column: [uncast_image(sample) for sample in batch]},
             with_indices=False,
             batched=True,
@@ -136,12 +136,13 @@ def _uncast_uris_as_images(hf_dataset: "HFDataset", columns: List[str]) -> "HFDa
             features=features,
         )
         try:
-            casted_hf_dataset[0]
+            candidate[0]
         except FileNotFoundError:
             warnings.warn(
                 f"Image file not found for column {column}. Image will be persisted as string (URL, path, or base64)."
             )
-            casted_hf_dataset = hf_dataset
+        else:
+            casted_hf_dataset = candidate
 
     return casted_hf_dataset
 
