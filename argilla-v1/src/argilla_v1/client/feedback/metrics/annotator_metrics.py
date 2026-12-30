@@ -467,14 +467,17 @@ class MultiLabelConfusionMatrixMetric(MultiLabelMetrics):
         import pandas as pd
         from sklearn.metrics import multilabel_confusion_matrix
 
-        unique_responses = sorted(np.unique(responses))
-        unique_suggestions = sorted(np.unique(suggestions))
-        labels = sorted(set(unique_responses).union(set(unique_suggestions)))
-        matrices = multilabel_confusion_matrix(y_true=responses, y_pred=suggestions, labels=labels)
+        # `responses`/`suggestions` are binarized indicator matrices (one
+        # column per class). For such input, sklearn's `labels` argument
+        # selects column indices, so passing the unique values [0, 1] would
+        # silently report only the first two classes. Omit it so every
+        # class column is returned.
+        matrices = multilabel_confusion_matrix(y_true=responses, y_pred=suggestions)
         report = {}
         for class_, matrix in zip(self._mlb.classes_, matrices):
-            labels_index = [f"responses_{class_}_{i}" for i in ["true", "false"]]
-            labels_columns = [f"suggestions_{class_}_{i}" for i in ["true", "false"]]
+            # sklearn returns [[TN, FP], [FN, TP]], i.e. false before true.
+            labels_index = [f"responses_{class_}_{i}" for i in ["false", "true"]]
+            labels_columns = [f"suggestions_{class_}_{i}" for i in ["false", "true"]]
             report[class_] = pd.DataFrame(matrix, index=labels_index, columns=labels_columns)
         return report
 
