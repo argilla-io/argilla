@@ -36,12 +36,8 @@ def test_multilabel_confusion_matrix_reports_every_class():
     responses = [("a", "b"), ("a",), ("c",), ("b", "c")]
     suggestions = [("a",), ("a", "c"), ("c",), ("b",)]
 
-    metric = MultiLabelConfusionMatrixMetric.__new__(
-        MultiLabelConfusionMatrixMetric
-    )
-    binarized_responses, binarized_suggestions = metric._pre_process(
-        responses, suggestions
-    )
+    metric = MultiLabelConfusionMatrixMetric.__new__(MultiLabelConfusionMatrixMetric)
+    binarized_responses, binarized_suggestions = metric._pre_process(responses, suggestions)
     report = metric._compute(binarized_responses, binarized_suggestions)
 
     # All three classes are reported, not just the first two.
